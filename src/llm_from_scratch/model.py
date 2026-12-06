@@ -16,7 +16,7 @@ class GPTModel(nn.Module):
 
     def forward(self, x):
         emb = self.embeding(x)
-        pos_embedding = self.pos_embedding(torch.arange(x.shape[-1]))
+        pos_embedding = self.pos_embedding(torch.arange(x.shape[-1], device=x.device))
 
         x = emb + pos_embedding
         x = self.dropout(x)
@@ -25,6 +25,4 @@ class GPTModel(nn.Module):
         x = self.layer_norm(x)
         logits = self.lm_head(x)
 
-        return logits
-
-        
+        return logits       
