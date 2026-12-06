@@ -10,7 +10,7 @@ class GPTModel(nn.Module):
         self.embeding = nn.Embedding(vocab_size, emb_dim)
         self.pos_embedding = nn.Embedding(context_lenght, emb_dim)
         self.dropout = nn.Dropout(drop_rate)
-        self.backbone = nn.Sequential(*[TransformerBlock(emb_dim, emb_dim, n_heads, drop_rate, context_lenght) for _ in range(n_layers)])
+        self.backbone = nn.Sequential(*[TransformerBlock(emb_dim, n_heads, drop_rate, context_lenght) for _ in range(n_layers)])
         self.lm_head =  nn.Linear(emb_dim, vocab_size)
         self.layer_norm = LayerNorm(emb_dim)
 

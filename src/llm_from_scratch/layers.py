@@ -39,7 +39,7 @@ class FeedForward(nn.Module):
         return output
 
 class TransformerBlock(nn.Module):
-    def __init__(self, emb_dim, out_dim, n_heads, drop_rate, context_length):
+    def __init__(self, emb_dim, n_heads, drop_rate, context_length):
         super().__init__()
         self.attention = MultiHeadAttention(emb_dim, emb_dim, context_length, drop_rate, n_heads)
         self.dropout = nn.Dropout(drop_rate)

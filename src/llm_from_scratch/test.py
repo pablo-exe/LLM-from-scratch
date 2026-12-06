@@ -10,7 +10,6 @@ tokenizer = tiktoken.get_encoding("gpt2")
 
 input = tokenizer.encode(test)
 input_tensor = torch.tensor(input).unsqueeze(0)
-print(input_tensor, input_tensor.shape)
 
 model.eval()
 
@@ -18,5 +17,6 @@ output = model.forward(input_tensor)
 print(output.shape)
 next_token_logits = output[:, -1, :]
 prediction = torch.argmax(next_token_logits, dim=-1)
+print(prediction.shape, prediction)
 
 print(test, tokenizer.decode([int(prediction)]))
