@@ -26,6 +26,8 @@ def create_dataloader(txt, batch_size=4, max_length=256, stride=128, shuffle=Tru
 
 def textToTokens(x, tokenizer):
     tokens = tokenizer.encode(x, return_tensors = 'pt')
+    return tokens
 
 def tokensToText(x, tokenizer):
     flat = x.squeeze(0)
+    return tokenizer.decode(flat.tolist())
