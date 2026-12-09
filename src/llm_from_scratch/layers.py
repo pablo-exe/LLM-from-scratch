@@ -44,21 +44,20 @@ class TransformerBlock(nn.Module):
         self.attention = MultiHeadAttention(emb_dim, emb_dim, context_length, drop_rate, n_heads)
         self.dropout = nn.Dropout(drop_rate)
         self.feedfordward = FeedForward(emb_dim)
-        self.layer_norm = LayerNorm(emb_dim)
+        self.norm1 = LayerNorm(emb_dim)
+        self.norm2 = LayerNorm(emb_dim)
 
 
     def forward(self, x):
         residual = x
-        x = self.layer_norm(x)
+        x = self.norm1(x)
         x = self.attention(x)
         x = self.dropout(x)
+        x = x + residual
 
-        x += residual
         residual = x
-
-        x = self.layer_norm(x)
+        x = self.norm2(x)
         x = self.feedfordward(x)
         x = self.dropout(x)
-
-        x += residual
+        x = x + residual
         return x

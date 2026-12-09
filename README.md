@@ -1,16 +1,38 @@
-# LLM from scratch [Work in progress]
+# LLM from Scratch (PyTorch)
 
-Implementing an LLM from scratch from data preparation to SFT.
+A GPT-2 style decoder-only Transformer implemented from scratch in PyTorch while working through Sebastian Raschka's *Build a Large Language Model (From Scratch)*.
 
-The idea is to keep the GPT-2 architecture: a transformer decoder with masked self-attention and classic learned positional embeddings.
+I built this to understand every piece of a causal language model without relying on high-level libraries for the architecture or training loop — from masked multi-head attention and learned positional embeddings to a working AdamW pretraining loop and greedy autoregressive generation.
 
-So far, I’ve done some initial attention experiments in [Transformer.ipynb](https://Transformer.ipynb): embeddings, Q, K and V projections, scaled dot-product attention, and a residual connection. I still need to split the attention into multiple heads and add the causal mask. Everything is still at a very early stage, and I’ll keep building it up gradually.
+## What is implemented
 
-I want to go through the entire process while keeping this architecture as the foundation. For now, it's a work in progress.
+- **Attention (`src/llm_from_scratch/attention.py`):** vectorized causal `MultiHeadAttention` with an upper-triangular mask buffer.
+- **Core layers (`src/llm_from_scratch/layers.py`):** custom `GELU`, `LayerNorm`, `FeedForward`, and pre-norm `TransformerBlock` (separate `norm1` / `norm2` and residual connections).
+- **Model (`src/llm_from_scratch/model.py`):** `GPTModel` with token + learned positional embeddings, stacked transformer blocks, final layer norm, and language modeling head.
+- **Data (`src/llm_from_scratch/data.py`):** sliding-window `GPTDataset`, `create_dataloader`, and token/text helpers using the GPT-2 tokenizer.
+- **Training & generation (`src/llm_from_scratch/training.py`, `utils.py`):** cross-entropy loss over batches/loaders, periodic train/val evaluation, greedy autoregressive generation (`generate_text_simple`), and a runnable pretraining script on `notebooks/the-verdict.txt`.
 
-**## Structure**
+## Repository layout
 
-- `notebooks/`: a step-by-step exploration of data, attention, architecture, pretraining, and fine-tuning.
-- `src/llm_from_scratch/`: tokenizer and dataset, causal attention, GPT, training, generation, classification, and LoRA.
-- `scripts/`: entry points for training, generating, and fine-tuning the model.
-- `tests/`: shape and causality tests for attention and the model.
+```text
+.
+├── docs/                  # Architecture diagram
+├── notebooks/             # Step-by-step exploration (data, attention, model) + sample text
+├── src/llm_from_scratch/  # PyTorch package (attention, layers, model, data, training, utils)
+└── pyproject.toml
+```
+
+## Quick start
+
+```bash
+pip install -e .
+pip install transformers  # used for the GPT-2 tokenizer in data.py / training.py
+
+# Run the pretraining loop on notebooks/the-verdict.txt (uses CUDA if available, else CPU)
+python -m llm_from_scratch.training
+```
+
+## Next steps
+
+- Add unit tests with `pytest` (output shapes, causal mask leakage checks, and gradient flow).
+- Extend beyond pretraining with supervised fine-tuning (SFT) / LoRA experiments.
